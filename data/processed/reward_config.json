@@ -1,0 +1,21 @@
+{
+  "preset": "full",
+  "counts": {
+    "rater": 800,
+    "rl": 400,
+    "test": 300
+  },
+  "pairs": {
+    "train": 720,
+    "dev": 80
+  },
+  "lambda_len": 0.5,
+  "lambda_rep": 0.5,
+  "lambda_cov": 1.0,
+  "lambda_inv": 1.0,
+  "length_limit": 120,
+  "kl_beta": 0.05,
+  "seed": 388,
+  "label_rule": "For each rater listing the rejected text is a plain statement of the true facts. The chosen text adds a praise sentence. On half of the listings that are missing a premium amenity, the chosen text also claims one absent premium amenity. The rater is trained to prefer the chosen text.",
+  "source": "/Users/manuelapop/NLP_midterm/final_project/data/raw/listings.csv.gz"
+}
