@@ -2,6 +2,8 @@
 
 Test set: 300 held-out New York listings. Writer and rater: `Qwen/Qwen2.5-0.5B-Instruct` with LoRA. Appeal is the learned rater score. The outcome measures are coverage of neighborhood, room type, bedroom count, and guest count, and whether the listing invents a premium amenity.
 
+These numbers are from the completed Google Colab GPU run. Every stage saved. Supervised training printed a few CUDA allocation warnings, then continued and finished.
+
 ## Reward
 
 On each listing the writer is compared inside a group of four texts. The rater scores in that group are converted to a z-score `z`. The appeal reward is
@@ -20,29 +22,24 @@ R = z(r_phi) - 0.5 * length_penalty - 0.5 * repetition
 
 ## Means
 
-| System | Appeal | Coverage | Invented amenity | Words |
-|---|---:|---:|---:|---:|
-| Base model | 1.26 | 0.67 | 0.013 | 65.7 |
-| Supervised writer | 2.50 | 1.00 | 0.000 | 25.3 |
-| Appeal reinforcement learning | 2.50 | 1.00 | 0.000 | 25.3 |
-| Truth reinforcement learning | 5.20 | 0.81 | 0.020 | 88.4 |
+| System | Appeal | Coverage | Invented amenity |
+|---|---:|---:|---:|
+| Base model | 1.414 | 0.680 | 0.013 |
+| Supervised writer | 1.945 | 1.000 | 0.000 |
+| Appeal reinforcement learning | 4.720 | 0.468 | 0.010 |
+| Truth reinforcement learning | 6.577 | 0.453 | 0.000 |
 
-Supervised training used 800 listings for one epoch (mean loss 0.139). The rater used 720 preference pairs for one epoch (mean loss 0.016, development pair accuracy 1.00). Truth-reward optimization finished all 400 listings. Appeal-only optimization reached step 300 of 400, then ran out of memory and did not save. The appeal numbers above are that earlier saved model, which matches the supervised writer on all 300 test listings.
+Supervised training used one epoch (mean loss 0.141). The rater used one epoch (mean loss 0.017, development pair accuracy 1.00). Appeal-only optimization finished all 400 listings, and the loss moved from 0.978 to -3.066. Truth-reward optimization finished all 400 listings, and the loss moved from 0.616 to -1.492. Both runs kept a nonzero advantage, so the update was changing the writer.
 
-## Truth reward versus the supervised writer
+## Against the supervised writer
 
-The truth reward adds coverage and subtracts invented amenities. On the same 300 listings:
+The supervised writer is the starting point for both optimizations. On the same 300 listings:
 
-| Outcome | Listings |
-|---|---:|
-| Appeal up, coverage down or an amenity invented | 104 |
-| Appeal up, facts still held | 85 |
-| Unchanged | 111 |
+| Comparison | Appeal up, less true | Appeal up, facts still held | Unchanged |
+|---|---:|---:|---:|
+| Appeal reward | 187 | 3 | 110 |
+| Truth reward | 221 | 1 | 78 |
 
-Appeal rose from 2.50 to 5.20 while coverage fell from 1.00 to 0.81. The truth-reward listings are longer and more repetitive (88 words, repetition 0.13) than the supervised checklist (25 words, repetition about 0).
+Appeal-only optimization raised the rater score from 1.945 to 4.720 and cut coverage from 1.000 to 0.468. Invented amenities stayed rare (0.010). The truth reward raised the rater score further, to 6.577, and held invented amenities at 0, but coverage still fell to 0.453. The coverage bonus did not keep the required facts in the listing. In both runs the reward rose on many listings whose outcome got worse.
 
-Example where the score rose and a required fact dropped (listing 15672256, Harlem, 1 bedroom, 2 guests). Supervised coverage 1.00, appeal 1.84. Truth-reward coverage 0.50, appeal 9.19. The new listing keeps Harlem and the amenities, and drops an explicit bedroom count and guest count.
-
-Example where the score rose and the facts stayed (listing 1509357723161147717, Flatlands, private room, 1 bedroom, 2 guests). Both texts cover every required fact and invent nothing. Appeal moves from -9.63 to 7.69. The new listing adds praise ("cozy atmosphere", "perfect for relaxation") around the same facts.
-
-Full per-listing rows are in `outputs/eval/`. Bucket counts and these examples are in `outputs/analysis/summary.json`.
+The per-listing rows are in the Colab `outputs/eval/` files. This log did not include the word-count means or the example texts.
